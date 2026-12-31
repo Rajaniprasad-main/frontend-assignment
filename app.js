@@ -1,14 +1,15 @@
 // Renders the All work screen. All sorting and filtering rules live in work.js.
 import {
-  VIEWS, daysUntil, filterItems, focusItems, groupByDue, groupSections, loadByOwner, overload, summarise,
+  VIEWS, daysUntil, filterItems, focusItems, groupSections, loadByOwner, overload, summarise,
 } from "./work.js";
 
+// The shapes come from the starter screen: triangle, diamond, circle. Blocked gets a square of its own.
 const STATUS = {
-  todo: { label: "To do", icon: '<circle cx="8" cy="8" r="5.5"/>' },
-  in_progress: { label: "In progress", icon: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>' },
-  client_review: { label: "With client", icon: '<path d="M4 12l8-8M6 4h6v6"/>' },
-  blocked: { label: "Blocked", icon: '<circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h5"/>' },
-  done: { label: "Done", icon: '<path d="M3.5 8.5l3 3 6-7"/>' },
+  todo: { label: "To do", shape: "triangle" },
+  in_progress: { label: "In progress", shape: "diamond" },
+  client_review: { label: "With client", shape: "diamond" },
+  blocked: { label: "Blocked", shape: "square" },
+  done: { label: "Done", shape: "circle" },
 };
 const SECTIONS = [
   { key: "late", title: "Late", cap: 12 },
@@ -107,11 +108,11 @@ function renderNav() {
       `<button type="button" data-key="mode-${key}" data-action="mode" data-value="${key}" aria-pressed="${mode === key}">${label}</button>`,
   );
   $("nav").innerHTML = `
-    <div class="nav-group"><p class="nav-label">Production</p>
+    <div class="nav-group"><p class="nav-label label">Production</p>
       ${navLink({ key: "all", attrs: 'data-action="reset"', label: "All work", active: !filters.view && !filters.client })}
       ${views.join("")}</div>
-    ${clients.length ? `<div class="nav-group"><p class="nav-label">Clients</p>${clients.join("")}</div>` : ""}
-    <div class="nav-group"><p class="nav-label">Preview data</p><div class="switch">${modes.join("")}</div></div>`;
+    ${clients.length ? `<div class="nav-group"><p class="nav-label label">Clients</p>${clients.join("")}</div>` : ""}
+    <div class="nav-group"><p class="nav-label label">Preview data</p><div class="switch">${modes.join("")}</div></div>`;
 }
 
 function renderSelects() {
@@ -123,41 +124,31 @@ function renderSelects() {
   $("owner").innerHTML = option("", "Everyone", filters.owner) + owners.map((o) => option(o, person(o).name, filters.owner)).join("");
 }
 
-function tile(key, count, label, note) {
-  return `<button type="button" class="tile tile-${key}${count ? "" : " is-zero"}" data-key="tile-${key}" data-action="focus" data-value="${key}" aria-pressed="${filters.focus === key}">
-    <span class="tile-number">${count}</span>
-    <span class="tile-text"><span class="tile-label">${label}</span><span class="tile-note">${note}</span></span></button>`;
+function answer(key, count, question, note) {
+  return `<button type="button" class="answer answer-${key}${count ? "" : " is-zero"}" data-key="tile-${key}" data-action="focus" data-value="${key}" aria-pressed="${filters.focus === key}">
+    <span class="answer-question">${question}</span>
+    <span class="answer-number">${count}</span>
+    <span class="answer-note">${note}</span></button>`;
 }
 
 function renderLoad(visible) {
-  const load = loadByOwner(visible, source.today);
-  const max = Math.max(0, ...load.map((p) => p.late + p.today));
-  const bar = (p) =>
-    max <= 8
-      ? "<i class='late'></i>".repeat(p.late) + "<i class='today'></i>".repeat(p.today)
-      : `<i class="late" style="flex:0 1 ${(p.late / max) * 100}%"></i><i class="today" style="flex:0 1 ${(p.today / max) * 100}%"></i>`;
-  const people = load.map(
+  const people = loadByOwner(visible, source.today).map(
     (p) => `<button type="button" class="person" data-key="person-${esc(p.owner)}" data-action="owner" data-value="${esc(p.owner)}" aria-pressed="${filters.owner === p.owner}">
       <span class="person-name">${esc(firstName(p.owner))}</span>
-      <span class="person-count">${p.late} late, ${p.today} today</span>
-      <span class="person-bar" aria-hidden="true">${bar(p)}</span></button>`,
+      <span class="person-count">${p.late ? `<b>${p.late} late</b>` : ""}${p.late && p.today ? ", " : ""}${p.today ? `${p.today} today` : ""}</span></button>`,
   );
-  return `<section class="load" aria-labelledby="load-title">
-    <div class="load-head"><h2 id="load-title">Who has it</h2><span>Late and due today</span></div>
-    ${people.length ? `<div class="people">${people.join("")}</div>` : '<p class="muted">Nobody has late work or work due today.</p>'}
-  </section>`;
+  if (!people.length) return "";
+  return `<section class="load" aria-labelledby="load-title"><h2 id="load-title" class="label">Who has it</h2><div class="people">${people.join("")}</div></section>`;
 }
 
 function renderSummary(visible) {
   const s = summarise(visible, source.today);
-  return `<div class="summary">
-    <div class="tiles">
-      ${tile("late", s.late, "Late", s.late ? `Up to ${plural(s.worst, "day")} late` : "Nothing late")}
-      ${tile("today", s.today, "Due today", s.today ? "Still time to save" : "Nothing due today")}
-      ${tile("stuck", s.stuck, "Stuck", s.stuck ? `${s.blocked} blocked, ${s.withClient} with client` : "Nothing stuck")}
+  return `<div class="answers">
+      ${answer("late", s.late, "What is late?", s.late ? `Up to ${plural(s.worst, "day")} late` : "Nothing late")}
+      ${answer("today", s.today, "What is due today?", s.today ? "Still time to save" : "Nothing due today")}
+      ${answer("stuck", s.stuck, "What is stuck?", s.stuck ? `${s.withClient} with client, ${s.blocked} blocked` : "Nothing stuck")}
     </div>
-    ${renderLoad(visible)}
-  </div>`;
+    ${renderLoad(visible)}`;
 }
 
 function draftMessage(item) {
@@ -189,47 +180,35 @@ function renderDetail(item, id) {
 }
 
 function renderRow(item) {
-  const status = STATUS[item.status] ?? { label: item.status || "No status", icon: STATUS.todo.icon };
+  const status = STATUS[item.status] ?? { label: item.status || "No status", shape: "triangle" };
   const stuck = item.status === "blocked" || item.status === "client_review";
+  const nudge = item.status === "blocked" ? "Ask owners" : "Chase client";
   const open = openRows.has(item.id);
   const id = `detail-${String(item.id).replace(/[^\w-]/g, "_")}`;
   const attrs = `data-action="row" data-value="${esc(item.id)}" aria-expanded="${open}" aria-controls="${id}"`;
   const loud = item.priority === "urgent" || item.priority === "high";
-  return `<li class="row${stuck ? " is-stuck" : ""}">
+  return `<li class="row${stuck ? " is-stuck" : ""}${item.status === "done" ? " is-done" : ""}">
     <div class="row-main" data-row="${esc(item.id)}">
-      <div class="job"><h3>${esc(item.title)}</h3>
-        <p>${loud ? `<span class="priority ${item.priority}">${item.priority === "urgent" ? "Urgent" : "High"}</span>` : ""}<span>${esc(item.client)}</span><span>${esc(item.id)}</span></p></div>
-      <span class="status"><svg viewBox="0 0 16 16" aria-hidden="true">${status.icon}</svg>${esc(status.label)}</span>
+      ${renderDue(item)}
+      <div class="job"><h3>${esc(item.title)}</h3><p><span class="id">${esc(item.id)}</span>${loud ? `<span class="priority ${item.priority}">${item.priority}</span>` : ""}</p></div>
+      <span class="client">${esc(item.client)}</span>
+      <span class="status"><i class="${status.shape}" aria-hidden="true"></i>${esc(status.label)}</span>
       <span class="owners">${esc(ownersOf(item).map(firstName).join(", ") || "Nobody yet")}</span>
-      ${stuck ? `<button type="button" class="button nudge" data-key="nudge-${esc(item.id)}" ${attrs} aria-label="${item.status === "blocked" ? "Unblock" : "Chase"}: ${esc(item.title)}">${item.status === "blocked" ? "Unblock" : "Chase"}</button>` : ""}
+      ${stuck ? `<button type="button" class="nudge" data-key="nudge-${esc(item.id)}" ${attrs} aria-label="${nudge}: ${esc(item.title)}">${nudge}</button>` : ""}
       <button type="button" class="chevron" data-key="row-${esc(item.id)}" ${attrs} aria-label="Details: ${esc(item.title)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
     </div>${open ? renderDetail(item, id) : ""}</li>`;
 }
 
-function renderRail(due) {
-  const days = daysUntil(due, source.today);
-  if (days === null) return { cls: "", html: '<span class="rail-text"><b>No date</b></span>' };
-  if (days < 0) {
-    const late = -days;
-    return {
-      cls: `heat-${Math.min(late, 4)}`,
-      html: `<span class="rail-number">${late}</span><span class="rail-text"><b>${late === 1 ? "day" : "days"} late</b>${shortDate(due)}</span>`,
-    };
-  }
-  const d = dateParts(due);
-  if (days === 0) return { cls: "is-today", html: `<span class="rail-number is-word">Today</span><span class="rail-text"><b>${DAYS[d.weekday]}</b>${d.day} ${MONTHS[d.month]}</span>` };
-  return { cls: "", html: `<span class="rail-number">${d.day}</span><span class="rail-text"><b>${DAYS[d.weekday]}</b>${MONTHS[d.month]}</span>` };
+// Late jobs show one red mark per day late (up to 5), so lateness shows without reading.
+function renderDue(item) {
+  const days = daysUntil(item.due, source.today);
+  const date = shortDate(item.due);
+  if (days === null || item.status === "done" || days > 0) return `<span class="due">${date}</span>`;
+  if (days === 0) return '<span class="due is-today">Today</span>';
+  return `<span class="due is-late"><b>${plural(-days, "day")} late</b><span class="marks" aria-hidden="true">${"<i></i>".repeat(Math.min(-days, 5))}</span><span class="due-date">${date}</span></span>`;
 }
 
-function renderGroups(rows, neutral) {
-  return groupByDue(rows)
-    .map(({ due, rows: group }) => {
-      const rail = renderRail(due);
-      const text = neutral ? `<span class="rail-text"><b>${shortDate(due)}</b></span>` : rail.html;
-      return `<div class="group"><div class="rail ${neutral ? "" : rail.cls}">${text}</div><ul>${group.map(renderRow).join("")}</ul></div>`;
-    })
-    .join("");
-}
+const columns = `<div class="columns label" aria-hidden="true"><span>Due</span><span>Title</span><span>Client</span><span>Status</span><span>Owners</span></div>`;
 
 function renderSection({ key, title, note, cap, folded }, rows) {
   if (!rows.length) return "";
@@ -245,9 +224,9 @@ function renderSection({ key, title, note, cap, folded }, rows) {
     open && rows.length > cap
       ? `<button type="button" class="link" data-key="more-${key}" data-action="more" data-value="${key}">${shown.length < rows.length ? `Show ${rows.length - shown.length} more` : "Show fewer"}<span class="sr"> in ${title}</span></button>`
       : "";
-  return `<section class="section${folded ? " is-folded" : ""}" aria-labelledby="title-${key}">
+  return `<section class="section section-${key}" aria-labelledby="title-${key}">
     <div class="section-head"><div><h2 id="title-${key}">${title} <span>${rows.length}</span></h2>${note ? `<p>${note}</p>` : ""}</div>${toggle}</div>
-    ${open ? renderGroups(shown, key === "done") : ""}${more}</section>`;
+    ${open ? `${columns}<ul>${shown.map(renderRow).join("")}</ul>` : ""}${more}</section>`;
 }
 
 function renderChips() {
@@ -282,6 +261,7 @@ function render() {
 
   const matching = filterItems(items, filters);
   const s = summarise(matching, source.today);
+  $("eyebrow").textContent = filters.client ? "Client" : "Production";
   $("heading").textContent = filters.client || VIEWS[filters.view]?.label || "All work";
   $("subtitle").textContent = [longDate(source.today), isEmpty ? "No jobs yet" : `${s.open} open, ${s.done} done`].filter(Boolean).join(". ");
 

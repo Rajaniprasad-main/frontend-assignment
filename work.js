@@ -79,16 +79,6 @@ export function groupSections(items, today) {
   return sections;
 }
 
-export function groupByDue(items) {
-  const groups = new Map();
-  for (const item of items) {
-    const key = item.due || "";
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(item);
-  }
-  return [...groups].map(([due, rows]) => ({ due, rows }));
-}
-
 export function summarise(items, today) {
   const late = items.filter((i) => isLate(i, today));
   const stuck = items.filter(isStuck);
