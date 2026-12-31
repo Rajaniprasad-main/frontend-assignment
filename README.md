@@ -1,58 +1,66 @@
-# Frontend assignment: "What do I do first?"
+# All work: "What do I do first?"
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A redesign of the All work screen for the frontend assignment. It reads the 50 jobs in `data/` and puts late, due today and stuck work first.
 
-![The starting screen](docs/starting-screen.png)
+Live link: to be added after deploy.
 
-All names, clients and brands in this repo are made up.
+| Light | Dark | Phone |
+| --- | --- | --- |
+| ![Light theme](docs/new-light.png) | ![Dark theme](docs/new-dark.png) | ![Phone](docs/new-phone.png) |
 
-## Your task
+The screen before: [docs/starting-screen.png](docs/starting-screen.png)
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+## The 3 questions at 10 am
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+1. **What is already late, and how late is it?** The red tile gives the count. The list starts with the oldest late job, and the red gets stronger with each day late.
+2. **What has to go out today?** The second tile gives the count, and the jobs sit right after the late ones.
+3. **What is stuck, and who do we need to chase?** The amber tile splits stuck work into blocked and with client. Every stuck job has a Chase or Unblock button that opens a message ready to copy.
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+## What changed, and why
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+**Removed from the main view**
+- The Brand, Type and Priority columns. Brand is usually already in the title. All three are one click away in the job's details.
+- "Normal" and "low" priority labels. Only high and urgent change what you do first.
+- The Admin and Hiring links, which led nowhere.
 
-**Time:** about 5 hours in total. Take up to 5 days.
+**Grouped**
+- Jobs are grouped by urgency, then by due date: Late, Due today, Stuck but not due yet, Next 7 days, Later, Done. Each job appears in exactly one group.
+- "Who has it" adds up late and due today work per person. A shared job counts for each owner.
 
-**AI tools are allowed.** Add a short note on how you used them.
+**Moved**
+- Next 7 days, Later and Done are folded. They matter, but not at 10 am.
+- Late counts sit next to each client in the sidebar.
+- On a phone, the sidebar is behind a Menu button so the three tiles fit on the first screen.
+
+## Filters
+
+The tiles, people, clients, Shoots / Post / Deliveries, search, type and person filters all work on the data and can be combined. They are saved in the URL, so a filtered view can be shared.
+
+## States
+
+Use the "Preview data" switch in the sidebar (inside Menu on a phone), or add to the URL:
+
+- Normal: no parameter
+- Empty: `?data=empty`
+- Overloaded, 250 jobs: `?data=5x`. Copies get new IDs and shifted dates. Long groups show the most pressing jobs first, with a "Show more" link.
+
+There are also messages for filters with no matches and for data that fails to load.
+
+## Data notes
+
+- "Today" is 2026-11-20, from the data file.
+- Stuck means `blocked` or `client_review`. A job can be both late and stuck: it is listed under Late, and counted in both tiles.
+- No fields were added. A "blocked by" field and a "sent to client on" date would help, because the data does not say why a job is blocked or how long a client has had it.
 
 ## Run it
 
-No install needed. From this folder:
-
 ```bash
-python3 -m http.server 8000
-# or: npx serve .
+npm start   # then open http://localhost:8000
+npm test    # checks the sorting, grouping and filters
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Nothing to install. `index.html` is the page, `work.js` holds the rules, `app.js` draws the screen and `styles.css` holds the colours and spacing.
 
-## The data
+## How AI was used
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+The code, tests and this README were written with Claude Code (Claude Opus 5.6). The visual style, tiles and dated list follow a reference design that was given to it as a PDF.
