@@ -130,11 +130,11 @@ h1 { font: 400 32px/1.15 var(--serif); }
 .is-folded { padding-top: 16px; border-top: 1px solid var(--line); }
 .all-clear { margin-bottom: 24px; font: 400 18px/1.3 var(--serif); }
 
-.group { display: grid; grid-template-columns: 112px minmax(0, 1fr); margin-bottom: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); overflow: hidden; }
+.group { display: grid; grid-template-columns: 124px minmax(0, 1fr); margin-bottom: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); overflow: hidden; }
 .rail { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-right: 1px solid var(--line); }
 .rail-number { font: 400 28px/1 var(--serif); font-variant-numeric: lining-nums; }
 .rail-number.is-word { font-size: 18px; line-height: 28px; }
-.rail-text { font-size: 11px; line-height: 14px; }
+.rail-text { font-size: 11px; line-height: 14px; white-space: nowrap; }
 .rail-text b { display: block; font-weight: 600; }
 [class*="heat-"] { border-right-color: transparent; color: var(--heat-ink); }
 .heat-4 { background: var(--red); color: #fff; }

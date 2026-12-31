@@ -37,6 +37,7 @@ let mode = "normal";
 const openSections = new Set(); // folded sections the person opened
 const fullSections = new Set(); // sections showing every row
 const openRows = new Set();
+const drafts = new Map(); // edited messages by job ID, so a redraw does not lose them
 
 /* ---------- Formatting ---------- */
 
@@ -182,7 +183,7 @@ function renderDetail(item, id) {
   return `<div class="detail" id="${id}">
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || "Not set")}</dd></div>`).join("")}</dl>
     ${canNudge ? `<div class="draft"><label for="${id}-text">${item.status === "blocked" ? "Message to the owners" : "Message to the client"}</label>
-      <textarea id="${id}-text" rows="3">${esc(draftMessage(item))}</textarea>
+      <textarea id="${id}-text" rows="3" data-key="draft-${esc(item.id)}" data-draft="${esc(item.id)}">${esc(drafts.get(item.id) ?? draftMessage(item))}</textarea>
       <button type="button" class="button" data-action="copy" data-target="${id}-text">Copy message</button></div>` : ""}
   </div>`;
 }
@@ -356,6 +357,9 @@ document.addEventListener("click", (event) => {
   }
 });
 
+document.addEventListener("input", (event) => {
+  if (event.target.dataset.draft) drafts.set(event.target.dataset.draft, event.target.value);
+});
 $("search").addEventListener("input", (e) => { filters.q = e.target.value.trimStart(); render(); });
 $("type").addEventListener("change", (e) => { filters.type = e.target.value; render(); });
 $("owner").addEventListener("change", (e) => { filters.owner = e.target.value; render(); });
