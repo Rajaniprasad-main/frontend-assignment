@@ -2,7 +2,7 @@
 
 A redesign of the All work screen for the frontend assignment. It reads the 50 jobs in `data/` and puts late, due today and stuck work first.
 
-Live link: to be added after deploy.
+Live link: https://rajaniprasad-main.github.io/frontend-assignment/
 
 | Light | Dark | Phone |
 | --- | --- | --- |
