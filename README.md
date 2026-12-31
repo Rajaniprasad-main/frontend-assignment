@@ -67,6 +67,6 @@ npm test    # checks the sorting, grouping and filters
 
 Nothing to install. `index.html` is the page, `work.js` holds the rules, `app.js` draws the screen and `styles.css` holds the colours and spacing.
 
-## How AI was used
+## AI note
 
-The code, tests and this README were written with Claude Code (Claude Opus 5.6). The first version followed a reference design that was given to it as a PDF. The look was then rebuilt on the starter screen's own style. Some ideas from that PDF remain, such as the three counts, "Who has it" and a chase action on stuck jobs.
+Claude Code wrote the code, the tests and this README. The first version followed a reference design (PDF); the look was then rebuilt on the starter screen's own style.
