@@ -80,7 +80,7 @@ button { cursor: pointer; }
 .switch button:focus-visible { outline-offset: -2px; }
 
 /* Page head */
-.main { flex: 1; min-width: 0; max-width: 1240px; padding: 24px 32px 48px; }
+.main { flex: 1; min-width: 0; max-width: 1800px; padding: 24px 32px 48px; }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
 h1 { font: 400 32px/1.15 var(--serif); }
 .subtitle { color: var(--soft); }
